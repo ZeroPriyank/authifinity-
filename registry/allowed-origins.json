@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "hub": "https://authifinity.web.app",
+  "updatedAt": "2026-12-21T13:56:09.805Z",
+  "count": 3,
+  "origins": [
+    "https://cifauth.web.app",
+    "https://cipherfinity.web.app",
+    "https://zeropriyank.github.io"
+  ],
+  "apps": [
+    {
+      "slug": "cifauth",
+      "name": "CifAuth",
+      "origin": "https://cifauth.web.app",
+      "owner": "ZeroPriyank",
+      "description": "Offline RFC 6238 TOTP/HOTP authenticator PWA with hardware WebAuthn lock.",
+      "scopes": [
+        "identity",
+        "vault",
+        "sign"
+      ]
+    },
+    {
+      "slug": "cipherfinity",
+      "name": "Cipherfinity",
+      "origin": "https://cipherfinity.web.app",
+      "owner": "ZeroPriyank",
+      "description": "Zero-knowledge browser-native AES-256-GCM local encryption suite.",
+      "scopes": [
+        "identity",
+        "vault",
+        "sign"
+      ]
+    },
+    {
+      "slug": "zeropriyank-site",
+      "name": "ZeroPriyank",
+      "origin": "https://zeropriyank.github.io",
+      "owner": "ZeroPriyank",
+      "description": "Official personal website and showcase of ZeroPriyank.",
+      "scopes": [
+        "identity",
+        "sign"
+      ]
+    }
+  ]
+}

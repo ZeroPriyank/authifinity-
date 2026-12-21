@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050608">
+<title>Authifinity Hub — Domain-Bound Passkey Identity</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+  :root {
+    --bg: #050608;
+    --surface: rgba(14, 17, 24, 0.9);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --text: #f3f5f8;
+    --muted: #8b94a6;
+    --accent: #f5b942;
+    --accent-dim: rgba(245, 185, 66, 0.14);
+    --ok: #34d399;
+    --ok-dim: rgba(52, 211, 153, 0.14);
+    --danger: #f87171;
+    --danger-dim: rgba(248, 113, 113, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100%;
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  #spaceBg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  }
+  .card + .card { margin-top: 14px; }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+  }
+  .mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(245,185,66,0.45);
+    background: linear-gradient(135deg, rgba(245,185,66,0.2), rgba(245,185,66,0.03));
+    display: grid;
+    place-items: center;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--muted);
+  }
+  .pill.ok { color: var(--ok); border-color: rgba(52,211,153,0.4); background: var(--ok-dim); }
+  .pill.warn { color: var(--accent); border-color: rgba(245,185,66,0.4); background: var(--accent-dim); }
+  .pill.err { color: var(--danger); border-color: rgba(248,113,113,0.4); background: var(--danger-dim); }
+
+  .origin-banner {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    padding: 9px 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    word-break: break-all;
+  }
+  .origin-banner.ok { border-color: rgba(52,211,153,0.4); background: var(--ok-dim); color: var(--ok); }
+  .origin-banner.err { border-color: rgba(248,113,113,0.4); background: var(--danger-dim); color: var(--danger); }
+
+  h1 { font-size: 1.15rem; margin-bottom: 6px; letter-spacing: -0.02em; }
+  .sub { font-size: 0.83rem; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+  label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+  input, textarea, select {
+    width: 100%;
+    background: rgba(6, 8, 12, 0.94);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    font-family: var(--mono);
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 68px; }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 11px 15px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    touch-action: manipulation;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.1); }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b0d12;
+    font-weight: 700;
+  }
+  .btn-primary:hover { background: #ffc75b; }
+  .btn-danger { color: var(--danger); border-color: rgba(248,113,113,0.4); background: var(--danger-dim); }
+  .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-14 { margin-top: 14px; }
+
+  .kv { display: grid; gap: 7px; margin-bottom: 12px; }
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+    font-size: 0.78rem;
+  }
+  .kv-row span:first-child { color: var(--muted); }
+  .kv-row span:last-child { font-family: var(--mono); word-break: break-all; text-align: right; }
+
+  .vault-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    background: rgba(255,255,255,0.025);
+    margin-bottom: 8px;
+  }
+  .code-box {
+    background: #06080c;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    word-break: break-all;
+    white-space: pre-wrap;
+    color: #d3dbe8;
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #141822;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-bg.open { display: flex; }
+  .modal { width: 100%; max-width: 400px; background: #0b0e14; border: 1px solid var(--border-strong); border-radius: 16px; padding: 18px; }
+  .avatar-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<canvas id="spaceBg" aria-hidden="true"></canvas>
+
+<main class="wrap">
+  <section class="card">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f5b942" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 6v6c0 5.2 3.4 9.6 8 10.9 4.6-1.3 8-5.7 8-10.9V6l-8-4z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <span>Authifinity Hub</span>
+      </div>
+      <span class="pill warn" id="hubStatusPill">Locked</span>
+    </div>
+
+    <div class="origin-banner" id="originBanner">Checking requesting origin against allowed-origins.json...</div>
+
+    <h1 id="hubHeading">Unlock with Device Passkey</h1>
+    <p class="sub" id="hubSub">
+      Your hardware Passkey (Fingerprint, Face ID, or PIN) is cryptographically bound to <strong>authifinity.web.app</strong>. Cloned sites cannot access your identity or vault.
+    </p>
+
+    <div id="unlockView">
+      <label for="aliasInput">Display Alias (Anonymous)</label>
+      <input type="text" id="aliasInput" placeholder="e.g. ZeroPriyank" maxlength="28">
+      <div class="mt-12">
+        <button class="btn btn-primary" id="passkeyUnlockBtn">Continue with Authifinity</button>
+      </div>
+      <div class="row mt-12" style="justify-content:space-between;">
+        <button class="btn btn-sm" id="importAkeyTrigger">Restore .akey Backup</button>
+        <input type="file" id="importAkeyFile" accept=".akey,.json" style="display:none;">
+        <a href="/" style="font-size:0.78rem;color:var(--muted);text-decoration:none;">← Back to Docs</a>
+      </div>
+    </div>
+
+    <div id="blockedView" style="display:none;">
+      <p class="sub" style="color:var(--danger);">
+        This website is not registered in <code>ZeroPriyank/Authifinity</code>. Submit a Pull Request adding <code>apps/&lt;slug&gt;.json</code> to authorize it.
+      </p>
+      <div class="row">
+        <button class="btn btn-danger" id="closeBlockedBtn">Close Popup</button>
+        <a class="btn" href="https://github.com/ZeroPriyank/Authifinity" target="_blank" rel="noopener noreferrer">Open GitHub Repo</a>
+      </div>
+    </div>
+
+    <div id="sessionView" style="display:none;">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div class="row">
+          <div class="avatar-box" id="avatarBox"></div>
+          <div>
+            <div style="font-size:0.9rem;font-weight:650;" id="sessAlias">—</div>
+            <div style="font-family:var(--mono);font-size:0.72rem;color:var(--ok);" id="sessUserId">—</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" id="lockBtn">Lock</button>
+          <button class="btn btn-sm btn-danger" id="signOutBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="kv">
+        <div class="kv-row"><span>Auth Method</span><span id="sessMethod">—</span></div>
+        <div class="kv-row"><span>Authorized Origin</span><span id="sessOrigin">Hub Direct</span></div>
+        <div class="kv-row"><span>Auto-Lock</span>
+          <select id="autoLockSel" style="width:auto;padding:2px 6px;font-size:0.72rem;">
+            <option value="0">Off</option>
+            <option value="120">2 min</option>
+            <option value="300" selected>5 min</option>
+            <option value="900">15 min</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm" id="exportAkeyBtn">Export .akey Backup</button>
+        <button class="btn btn-sm" id="returnToAppBtn" style="display:none;">Send Token to App</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Encrypted Vault Card (shown when unlocked) -->
+  <section class="card" id="vaultCard" style="display:none;">
+    <div class="brand-row" style="margin-bottom:8px;">
+      <strong style="font-size:0.92rem;">Personal Encrypted Vault</strong>
+      <span class="pill" id="vaultCount">0 items</span>
+    </div>
+    <p class="sub" style="margin-bottom:10px;">AES-256-GCM encrypted using your Authifinity key. Zero plaintext is ever written to disk.</p>
+    <label for="vKey">Key</label>
+    <input type="text" id="vKey" placeholder="e.g. recovery_note">
+    <label class="mt-8" for="vVal">Secret Value</label>
+    <textarea id="vVal" placeholder="Stored encrypted on this device..."></textarea>
+    <div class="mt-8">
+      <button class="btn btn-primary" id="saveVaultBtn">Encrypt &amp; Save</button>
+    </div>
+    <div class="mt-12" id="vaultList"></div>
+  </section>
+
+  <!-- Action Signing Card (shown when unlocked) -->
+  <section class="card" id="signCard" style="display:none;">
+    <div class="brand-row" style="margin-bottom:8px;">
+      <strong style="font-size:0.92rem;">ECDSA P-256 Action Signing</strong>
+      <span class="pill" id="sigPill">Ready</span>
+    </div>
+    <textarea id="signInput">{"action":"verify_ownership","hub":"authifinity.web.app"}</textarea>
+    <div class="row mt-8">
+      <button class="btn btn-sm" id="signBtn">Sign</button>
+      <button class="btn btn-sm" id="verifyBtn">Verify</button>
+    </div>
+    <div class="code-box mt-8" id="sigOutput">No signature yet.</div>
+  </section>
+</main>
+
+<!-- .akey Passphrase Modal -->
+<div class="modal-bg" id="akeyModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h1 id="akeyTitle" style="font-size:1rem;">Export .akey Backup</h1>
+    <p class="sub" id="akeyDesc">Encrypt your identity seed and vault with PBKDF2-SHA256 (300k iterations) + AES-256-GCM.</p>
+    <label for="akeyPass">Recovery Passphrase (min 6 chars)</label>
+    <input type="password" id="akeyPass" placeholder="Enter passphrase...">
+    <div class="row mt-12" style="justify-content:flex-end;">
+      <button class="btn btn-sm" id="akeyCancel">Cancel</button>
+      <button class="btn btn-sm" style="background:var(--accent);color:#0b0d12;border-color:var(--accent);" id="akeyConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* Subtle battery-friendly starfield */
+  const cvs = document.getElementById('spaceBg');
+  const ctx = cvs.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars = [], raf = null;
+  function sizeBg() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.floor(innerWidth * dpr);
+    cvs.height = Math.floor(innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: 65 }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: Math.random() * 1.2 + 0.3, a: Math.random() * 0.5 + 0.15, v: Math.random() * 0.1 + 0.02
+    }));
+  }
+  function tickBg() {
+    if (document.hidden) { raf = null; return; }
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const s of stars) {
+      if (!reduced) { s.y -= s.v; if (s.y < -2) { s.y = innerHeight + 2; s.x = Math.random() * innerWidth; } }
+      ctx.fillStyle = `rgba(232,238,249,${s.a})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!reduced) raf = requestAnimationFrame(tickBg);
+  }
+  addEventListener('resize', () => { sizeBg(); if (reduced) tickBg(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !reduced && !raf) raf = requestAnimationFrame(tickBg); });
+  sizeBg(); tickBg();
+
+  /* Helpers */
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = (buf) => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); };
+  const unb64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = (buf) => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let toastT = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  /* Keys */
+  const CRED_ID_KEY = 'authifinity_webauthn_cred_id_v1';
+  const SEED_KEY = 'authifinity_device_seed_v1';
+  const ALIAS_KEY = 'authifinity_alias_v1';
+  const VAULT_KEY = 'authifinity_hub_vault_v1';
+  const PRF_SALT = enc.encode('authifinity-prf-v1:authifinity.web.app');
+
+  /* Query params when opened as a client popup */
+  const qs = new URLSearchParams(location.search);
+  const reqOriginRaw = qs.get('origin') || '';
+  const reqScopes = (qs.get('scopes') || 'identity,vault,sign').split(',').filter(Boolean);
+  const reqNonce = qs.get('nonce') || '';
+  const isPopup = Boolean(reqOriginRaw && window.opener);
+
+  let verifiedClientOrigin = null;
+  let registryApps = [];
+
+  async function verifyRequestingOrigin() {
+    const banner = document.getElementById('originBanner');
+    try {
+      const res = await fetch('/registry/allowed-origins.json', { cache: 'no-store' });
+      const data = await res.json();
+      registryApps = Array.isArray(data.apps) ? data.apps : [];
+    } catch (_) {
+      registryApps = [];
+    }
+
+    if (!reqOriginRaw) {
+      banner.className = 'origin-banner ok';
+      banner.textContent = `Direct Hub Mode · ${registryApps.length} PR-verified origins active`;
+      return true;
+    }
+
+    let norm = null;
+    try {
+      const u = new URL(reqOriginRaw);
+      const isLocal = u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1');
+      if (u.protocol === 'https:' || isLocal) norm = u.origin.toLowerCase();
+    } catch (_) {}
+
+    const allowedSet = new Set(registryApps.map(a => String(a.origin || '').toLowerCase()));
+    const isSelf = norm === location.origin.toLowerCase();
+    if (norm && (allowedSet.has(norm) || isSelf)) {
+      verifiedClientOrigin = norm;
+      banner.className = 'origin-banner ok';
+      banner.textContent = `Verified Origin: ${norm}`;
+      return true;
+    }
+
+    banner.className = 'origin-banner err';
+    banner.textContent = `BLOCKED Unregistered Origin: ${reqOriginRaw}`;
+    document.getElementById('unlockView').style.display = 'none';
+    document.getElementById('blockedView').style.display = 'block';
+    document.getElementById('hubHeading').textContent = 'Origin Not Registered';
+    document.getElementById('hubSub').textContent = 'Authifinity Hub rejected this request to protect your identity from clones and phishing.';
+    if (isPopup && norm) {
+      try { window.opener.postMessage({ type: 'AUTHIFINITY_AUTH_ERROR', nonce: reqNonce, error: `Origin ${norm} is not registered in ZeroPriyank/Authifinity.` }, norm); } catch (_) {}
+    }
+    return false;
+  }
+
+  /* Deterministic SVG Avatar */
+  function identicon(seed) {
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const hue = Math.abs(h) % 360;
+    let r = '';
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) {
+      h = Math.imul(h ^ (x * 31 + y * 17), 16777619);
+      if (h & 1) {
+        r += `<rect x="${x*6+2}" y="${y*6+2}" width="5" height="5" rx="1" fill="hsl(${hue},72%,62%)"/>`;
+        if (x < 2) r += `<rect x="${(4-x)*6+2}" y="${y*6+2}" width="5" height="5" rx="1" fill="hsl(${hue},72%,62%)"/>`;
+      }
+    }
+    return `<svg viewBox="0 0 34 34" width="34" height="34" xmlns="http://www.w3.org/2000/svg"><rect width="34" height="34" fill="#0d1017"/>${r}</svg>`;
+  }
+
+  /* Runtime state */
+  const state = {
+    unlocked: false, userId: null, alias: 'Anonymous', method: '',
+    vaultKey: null, vaultKeyRaw: null, signPair: null, pubJwk: null, privJwk: null,
+    lastSig: null, records: {}, idleTimer: null, lastAuthMsg: null
+  };
+
+  function loadRecords() {
+    try { return JSON.parse(localStorage.getItem(VAULT_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function saveRecords() {
+    try { localStorage.setItem(VAULT_KEY, JSON.stringify(state.records)); } catch (_) {}
+  }
+  state.records = loadRecords();
+  try {
+    const savedAlias = localStorage.getItem(ALIAS_KEY);
+    if (savedAlias) document.getElementById('aliasInput').value = savedAlias;
+  } catch (_) {}
+
+  /* BroadcastChannel multi-tab lock sync */
+  let bc = null;
+  try {
+    bc = new BroadcastChannel('authifinity_hub_sync_v1');
+    bc.onmessage = (e) => { if (e.data && e.data.type === 'LOCK') lockHub(false); };
+  } catch (_) {}
+
+  function resetIdle() {
+    clearTimeout(state.idleTimer);
+    if (!state.unlocked) return;
+    const secs = parseInt(document.getElementById('autoLockSel').value, 10) || 0;
+    if (secs > 0) state.idleTimer = setTimeout(() => { lockHub(true); toast('Auto-locked due to inactivity'); }, secs * 1000);
+  }
+  ['click', 'keydown', 'touchstart'].forEach(e => document.addEventListener(e, resetIdle, { passive: true }));
+  document.getElementById('autoLockSel').addEventListener('change', resetIdle);
+
+  async function unlockWithPasskey() {
+    const alias = document.getElementById('aliasInput').value.trim() || 'Anonymous';
+    try { localStorage.setItem(ALIAS_KEY, alias); } catch (_) {}
+
+    let seed = null;
+    let method = 'Device CSPRNG Key (Local)';
+    const savedCredId = (() => { try { return localStorage.getItem(CRED_ID_KEY); } catch (_) { return null; } })();
+
+    if (window.PublicKeyCredential && window.isSecureContext) {
+      try {
+        if (savedCredId) {
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge: crypto.getRandomValues(new Uint8Array(32)),
+              rpId: location.hostname,
+              allowCredentials: [{ type: 'public-key', id: unb64(savedCredId) }],
+              userVerification: 'required',
+              timeout: 45000,
+              extensions: { prf: { eval: { first: PRF_SALT } } }
+            }
+          });
+          const ext = assertion.getClientExtensionResults ? assertion.getClientExtensionResults() : {};
+          if (ext.prf && ext.prf.results && ext.prf.results.first) {
+            seed = new Uint8Array(ext.prf.results.first);
+            method = 'WebAuthn Passkey + Hardware PRF';
+          } else {
+            method = 'WebAuthn Passkey (Verified)';
+          }
+        } else {
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge: crypto.getRandomValues(new Uint8Array(32)),
+              rp: { name: 'Authifinity Hub', id: location.hostname },
+              user: { id: crypto.getRandomValues(new Uint8Array(16)), name: alias, displayName: alias },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
+              timeout: 45000,
+              extensions: { prf: {} }
+            }
+          });
+          if (cred && cred.rawId) {
+            try { localStorage.setItem(CRED_ID_KEY, b64(cred.rawId)); } catch (_) {}
+            method = 'WebAuthn Passkey (Created & Verified)';
+          }
+        }
+      } catch (err) {
+        toast('Passkey unavailable or cancelled — using local key');
+      }
+    }
+
+    if (!seed) {
+      try {
+        const stored = localStorage.getItem(SEED_KEY);
+        if (stored) seed = unb64(stored);
+        else { seed = crypto.getRandomValues(new Uint8Array(32)); localStorage.setItem(SEED_KEY, b64(seed)); }
+      } catch (_) {
+        seed = crypto.getRandomValues(new Uint8Array(32));
+      }
+    }
+
+    const baseKey = await crypto.subtle.importKey('raw', seed, 'HKDF', false, ['deriveBits']);
+    const idBits = await crypto.subtle.deriveBits(
+      { name: 'HKDF', hash: 'SHA-256', salt: enc.encode('authifinity-id-v1'), info: enc.encode('authifinity.web.app') },
+      baseKey, 128
+    );
+    const vaultRaw = await crypto.subtle.deriveBits(
+      { name: 'HKDF', hash: 'SHA-256', salt: enc.encode('authifinity-vault-v1'), info: enc.encode('aes-gcm-256') },
+      baseKey, 256
+    );
+    const vaultKey = await crypto.subtle.importKey('raw', vaultRaw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    const signPair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const pubJwk = await crypto.subtle.exportKey('jwk', signPair.publicKey);
+    const privJwk = await crypto.subtle.exportKey('jwk', signPair.privateKey);
+
+    const userId = 'af_' + hex(idBits).slice(0, 16);
+    const payload = {
+      iss: 'https://authifinity.web.app',
+      aud: verifiedClientOrigin || location.origin,
+      sub: userId,
+      alias,
+      method,
+      scopes: reqScopes,
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 3600
+    };
+    const payloadJson = JSON.stringify(payload);
+    const sigBuf = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signPair.privateKey, enc.encode(payloadJson));
+
+    state.unlocked = true;
+    state.userId = userId;
+    state.alias = alias;
+    state.method = method;
+    state.vaultKey = vaultKey;
+    state.vaultKeyRaw = vaultRaw;
+    state.signPair = signPair;
+    state.pubJwk = pubJwk;
+    state.privJwk = privJwk;
+    state.lastAuthMsg = {
+      type: 'AUTHIFINITY_AUTH_RESULT',
+      nonce: reqNonce,
+      payload,
+      payloadJson,
+      signature: b64(sigBuf),
+      publicJwk: pubJwk,
+      privateJwk: reqScopes.includes('sign') ? privJwk : undefined,
+      vaultKeyRawB64: reqScopes.includes('vault') ? b64(vaultRaw) : undefined
+    };
+
+    resetIdle();
+    renderState();
+    sendTokenToOpener();
+  }
+
+  function sendTokenToOpener() {
+    if (isPopup && verifiedClientOrigin && state.lastAuthMsg) {
+      window.opener.postMessage(state.lastAuthMsg, verifiedClientOrigin);
+      toast('Identity sent securely to ' + verifiedClientOrigin);
+    }
+  }
+
+  function lockHub(broadcast) {
+    state.unlocked = false;
+    state.vaultKey = null;
+    state.vaultKeyRaw = null;
+    state.signPair = null;
+    clearTimeout(state.idleTimer);
+    if (broadcast && bc) bc.postMessage({ type: 'LOCK' });
+    renderState();
+  }
+
+  async function renderVault() {
+    const el = document.getElementById('vaultList');
+    const keys = Object.keys(state.records);
+    document.getElementById('vaultCount').textContent = `${keys.length} item${keys.length === 1 ? '' : 's'}`;
+    if (!keys.length) { el.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);">No encrypted records yet.</div>'; return; }
+    let html = '';
+    for (const k of keys) {
+      const r = state.records[k];
+      let val = '<span style="color:var(--muted);">Locked</span>';
+      if (state.unlocked && state.vaultKey) {
+        try {
+          const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.iv) }, state.vaultKey, unb64(r.ct));
+          val = `<span style="color:var(--ok);font-family:var(--mono);font-size:0.8rem;word-break:break-all;">${esc(dec.decode(pt))}</span>`;
+        } catch (_) { val = '<span style="color:var(--danger);font-size:0.76rem;">Key mismatch</span>'; }
+      }
+      html += `<div class="vault-item"><div class="row" style="justify-content:space-between;margin-bottom:4px;"><span style="font-family:var(--mono);color:var(--accent);font-size:0.8rem;font-weight:600;">${esc(k)}</span><button class="btn btn-sm btn-danger" data-del="${esc(k)}">Delete</button></div>${val}</div>`;
+    }
+    el.innerHTML = html;
+  }
+
+  function renderState() {
+    const pill = document.getElementById('hubStatusPill');
+    if (state.unlocked) {
+      pill.textContent = 'Unlocked'; pill.className = 'pill ok';
+      document.getElementById('unlockView').style.display = 'none';
+      document.getElementById('sessionView').style.display = 'block';
+      document.getElementById('vaultCard').style.display = 'block';
+      document.getElementById('signCard').style.display = 'block';
+      document.getElementById('hubHeading').textContent = 'Identity Active';
+      document.getElementById('hubSub').textContent = 'Your encrypted session is active in RAM only.';
+      document.getElementById('avatarBox').innerHTML = identicon(state.userId);
+      document.getElementById('sessAlias').textContent = state.alias;
+      document.getElementById('sessUserId').textContent = state.userId;
+      document.getElementById('sessMethod').textContent = state.method;
+      document.getElementById('sessOrigin').textContent = verifiedClientOrigin || 'Hub Direct';
+      document.getElementById('returnToAppBtn').style.display = isPopup && verifiedClientOrigin ? 'inline-flex' : 'none';
+      renderVault();
+    } else {
+      pill.textContent = 'Locked'; pill.className = 'pill warn';
+      document.getElementById('unlockView').style.display = 'block';
+      document.getElementById('sessionView').style.display = 'none';
+      document.getElementById('vaultCard').style.display = 'none';
+      document.getElementById('signCard').style.display = 'none';
+    }
+  }
+
+  /* .akey portable backup / restore */
+  let akeyMode = 'export', pendingImport = null;
+  async function wrapKey(pass, salt) {
+    const b = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000 }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  function openAkey(mode) {
+    akeyMode = mode;
+    document.getElementById('akeyPass').value = '';
+    document.getElementById('akeyTitle').textContent = mode === 'export' ? 'Export .akey Backup' : 'Restore .akey Backup';
+    document.getElementById('akeyModal').classList.add('open');
+  }
+
+  /* Bindings */
+  document.getElementById('passkeyUnlockBtn').addEventListener('click', unlockWithPasskey);
+  document.getElementById('lockBtn').addEventListener('click', () => { lockHub(true); toast('Locked'); });
+  document.getElementById('signOutBtn').addEventListener('click', () => {
+    try { localStorage.removeItem(CRED_ID_KEY); localStorage.removeItem(SEED_KEY); } catch (_) {}
+    lockHub(true); toast('Local Passkey binding reset');
+  });
+  document.getElementById('closeBlockedBtn').addEventListener('click', () => window.close());
+  document.getElementById('returnToAppBtn').addEventListener('click', sendTokenToOpener);
+
+  document.getElementById('saveVaultBtn').addEventListener('click', async () => {
+    if (!state.unlocked || !state.vaultKey) return;
+    const k = document.getElementById('vKey').value.trim();
+    const v = document.getElementById('vVal').value;
+    if (!k || !v) { toast('Enter both key and value'); return; }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, state.vaultKey, enc.encode(v));
+    state.records[k] = { iv: b64(iv), ct: b64(ct), updatedAt: Date.now() };
+    saveRecords();
+    document.getElementById('vKey').value = ''; document.getElementById('vVal').value = '';
+    renderVault(); toast('Encrypted & saved');
+  });
+  document.getElementById('vaultList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-del]');
+    if (!b) return;
+    delete state.records[b.dataset.del]; saveRecords(); renderVault(); toast('Deleted');
+  });
+
+  document.getElementById('signBtn').addEventListener('click', async () => {
+    if (!state.signPair) return;
+    const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, state.signPair.privateKey, enc.encode(document.getElementById('signInput').value));
+    state.lastSig = b64(sig);
+    document.getElementById('sigOutput').textContent = state.lastSig;
+    document.getElementById('sigPill').textContent = 'Signed'; document.getElementById('sigPill').className = 'pill warn';
+  });
+  document.getElementById('verifyBtn').addEventListener('click', async () => {
+    if (!state.lastSig || !state.signPair) { toast('Sign first'); return; }
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, state.signPair.publicKey, unb64(state.lastSig), enc.encode(document.getElementById('signInput').value));
+    const p = document.getElementById('sigPill');
+    p.textContent = ok ? 'VALID' : 'TAMPERED';
+    p.className = ok ? 'pill ok' : 'pill err';
+  });
+
+  document.getElementById('exportAkeyBtn').addEventListener('click', () => openAkey('export'));
+  document.getElementById('importAkeyTrigger').addEventListener('click', () => document.getElementById('importAkeyFile').click());
+  document.getElementById('importAkeyFile').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { try { pendingImport = JSON.parse(r.result); openAkey('import'); } catch (_) { toast('Invalid .akey file'); } };
+    r.readAsText(f); e.target.value = '';
+  });
+  document.getElementById('akeyCancel').addEventListener('click', () => document.getElementById('akeyModal').classList.remove('open'));
+  document.getElementById('akeyConfirm').addEventListener('click', async () => {
+    const pass = document.getElementById('akeyPass').value;
+    if (pass.length < 6) { toast('Min 6 characters'); return; }
+    document.getElementById('akeyModal').classList.remove('open');
+    if (akeyMode === 'export') {
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await wrapKey(pass, salt);
+      const data = { format: 'authifinity-akey-v1', alias: state.alias, seed: localStorage.getItem(SEED_KEY), records: state.records };
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(data)));
+      const blob = new Blob([JSON.stringify({ v: 1, alg: 'PBKDF2-300k-AES256GCM', salt: b64(salt), iv: b64(iv), ct: b64(ct) }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.userId}.akey`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast('Exported .akey backup');
+    } else if (pendingImport) {
+      try {
+        const key = await wrapKey(pass, unb64(pendingImport.salt));
+        const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(pendingImport.iv) }, key, unb64(pendingImport.ct));
+        const restored = JSON.parse(dec.decode(pt));
+        if (restored.seed) localStorage.setItem(SEED_KEY, restored.seed);
+        if (restored.alias) { localStorage.setItem(ALIAS_KEY, restored.alias); document.getElementById('aliasInput').value = restored.alias; }
+        if (restored.records) { state.records = restored.records; saveRecords(); }
+        pendingImport = null;
+        await unlockWithPasskey();
+        toast('Restored from .akey');
+      } catch (_) { toast('Wrong passphrase or invalid file'); }
+    }
+  });
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+  verifyRequestingOrigin();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050608">
+<title>Authifinity — Zero-Server Passkey Hub &amp; PR-Gated Auth SDK</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+  :root {
+    --bg: #050608;
+    --surface: rgba(13, 16, 22, 0.88);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --text: #f3f5f8;
+    --muted: #8b94a6;
+    --accent: #f5b942;
+    --accent-dim: rgba(245, 185, 66, 0.14);
+    --ok: #34d399;
+    --ok-dim: rgba(52, 211, 153, 0.13);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100%;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #spaceBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .shell { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 20px 16px 72px; }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; border: 1px solid var(--border); border-radius: 16px;
+    background: var(--surface); backdrop-filter: blur(14px); margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; }
+  .mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    border: 1px solid rgba(245,185,66,0.45);
+    background: linear-gradient(135deg, rgba(245,185,66,0.22), rgba(245,185,66,0.03));
+    display: grid; place-items: center;
+  }
+  .hero { text-align: center; padding: 26px 12px 34px; }
+  .badge {
+    display: inline-block; font-family: var(--mono); font-size: 0.72rem;
+    color: var(--accent); background: var(--accent-dim); border: 1px solid rgba(245,185,66,0.35);
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(1.9rem, 5vw, 3rem); letter-spacing: -0.035em; line-height: 1.1; margin-bottom: 14px; }
+  .lead { max-width: 620px; margin: 0 auto 24px; color: var(--muted); font-size: 0.98rem; line-height: 1.6; }
+  .cta-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 18px; border-radius: 12px; font-size: 0.88rem; font-weight: 650;
+    border: 1px solid var(--border-strong); background: rgba(255,255,255,0.05); color: var(--text);
+    text-decoration: none; cursor: pointer; transition: transform 0.12s, background 0.15s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.1); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #0a0c10; }
+  .btn-primary:hover { background: #ffc85d; }
+  .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; backdrop-filter: blur(14px);
+  }
+  .card h2 { font-size: 1rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card p { font-size: 0.84rem; color: var(--muted); line-height: 1.55; margin-bottom: 12px; }
+  pre {
+    background: #06080c; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    font-family: var(--mono); font-size: 0.75rem; line-height: 1.55; color: #d6deeb;
+    overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+  }
+  .reg-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025); margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .reg-origin { font-family: var(--mono); font-size: 0.8rem; color: var(--text); }
+  .reg-meta { font-size: 0.74rem; color: var(--muted); }
+  .pill {
+    font-family: var(--mono); font-size: 0.68rem; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(52,211,153,0.35); background: var(--ok-dim); color: var(--ok);
+  }
+  footer { text-align: center; margin-top: 34px; font-size: 0.78rem; color: var(--muted); }
+  footer a { color: var(--text); text-decoration: none; }
+</style>
+</head>
+<body>
+<canvas id="spaceBg" aria-hidden="true"></canvas>
+
+<div class="shell">
+  <nav class="nav">
+    <div class="brand">
+      <div class="mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f5b942" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L4 6v6c0 5.2 3.4 9.6 8 10.9 4.6-1.3 8-5.7 8-10.9V6l-8-4z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <span>Authifinity</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn btn-sm" href="https://github.com/ZeroPriyank/Authifinity" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="btn btn-sm btn-primary" href="/hub/">Open Hub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="badge">Zero-Server &middot; WebAuthn Passkeys &middot; PR-Gated Registry</div>
+    <h1>Auth in 3 Lines.<br>Zero Backend. Zero Clones.</h1>
+    <p class="lead">
+      Drop <strong>“Continue with Authifinity”</strong> into any static website or PWA. Passkeys stay hardware-bound to <code>authifinity.web.app</code>, and only origins merged via Pull Request can unlock identities.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/hub/">Open Authifinity Hub</a>
+      <a class="btn" href="https://github.com/ZeroPriyank/Authifinity/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Register Your Site (PR)</a>
+    </div>
+  </header>
+
+  <section class="grid">
+    <div class="card">
+      <h2>3-Line Drop-In SDK <button class="btn btn-sm" id="copyBtn">Copy</button></h2>
+      <p>Register <code>apps/&lt;slug&gt;.json</code> via PR, then paste these lines into your site:</p>
+      <pre id="snippet">&lt;script src="https://authifinity.web.app/sdk/authifinity.js"&gt;&lt;/script&gt;
+&lt;div id="authifinity-btn"&gt;&lt;/div&gt;
+&lt;script&gt;
+  Authifinity.mountButton('#authifinity-btn', {
+    scopes: ['identity', 'vault', 'sign'],
+    onLogin: async (session) =&gt; {
+      console.log('Verified:', session.userId);
+      await Authifinity.vault.set('prefs', { theme: 'obsidian' });
+    }
+  });
+&lt;/script&gt;</pre>
+    </div>
+
+    <div class="card">
+      <h2>Live Verified Origins <span class="pill" id="countPill">Loading...</span></h2>
+      <p>Compiled automatically from <code>apps/*.json</code> on every merged PR:</p>
+      <div id="liveList"></div>
+    </div>
+  </section>
+
+  <footer>
+    Built by <a href="https://github.com/ZeroPriyank" target="_blank" rel="noopener noreferrer">ZeroPriyank</a> &middot; MIT License &middot; Strictly Zero Phishing &amp; Zero Tracking
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const cvs = document.getElementById('spaceBg'), ctx = cvs.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars = [], raf = null;
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    cvs.width = Math.floor(innerWidth * dpr); cvs.height = Math.floor(innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: 75 }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: Math.random() * 1.2 + 0.3, a: Math.random() * 0.5 + 0.15, v: Math.random() * 0.08 + 0.02
+    }));
+  }
+  function draw() {
+    if (document.hidden) { raf = null; return; }
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const s of stars) {
+      if (!reduced) { s.y -= s.v; if (s.y < -2) { s.y = innerHeight + 2; s.x = Math.random() * innerWidth; } }
+      ctx.fillStyle = `rgba(232,238,249,${s.a})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!reduced) raf = requestAnimationFrame(draw);
+  }
+  addEventListener('resize', () => { resize(); if (reduced) draw(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !reduced && !raf) raf = requestAnimationFrame(draw); });
+  resize(); draw();
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const txt = document.getElementById('snippet').textContent;
+    const btn = document.getElementById('copyBtn');
+    const done = () => { btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(() => {});
+    } else {
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (_) {} document.body.removeChild(ta);
+    }
+  });
+
+  fetch('/registry/allowed-origins.json', { cache: 'no-store' })
+    .then(r => r.json())
+    .then(data => {
+      const apps = Array.isArray(data.apps) ? data.apps : [];
+      document.getElementById('countPill').textContent = `${apps.length} Verified`;
+      document.getElementById('liveList').innerHTML = apps.map(a => `
+        <div class="reg-item">
+          <div>
+            <div class="reg-origin">${esc(a.origin)}</div>
+            <div class="reg-meta">${esc(a.name)} &middot; @${esc(a.owner)}</div>
+          </div>
+          <span class="pill">Active</span>
+        </div>`).join('') || '<p>No origins loaded.</p>';
+    })
+    .catch(() => {
+      document.getElementById('countPill').textContent = 'Registry';
+      document.getElementById('liveList').innerHTML = '<p>Open on https://authifinity.web.app to view live PR-registered origins.</p>';
+    });
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
