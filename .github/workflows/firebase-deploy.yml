@@ -1,0 +1,45 @@
+name: Deploy Authifinity to Firebase Hosting
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Auto-unpack zip if present
+        run: |
+          shopt -s nullglob
+          for f in *.zip; do
+            unzip -o "$f" -d . -x ".github/workflows/*"
+            rm -f "$f"
+          done
+      - name: Validate & compile registry
+        run: |
+          node scripts/validate-pr.mjs
+          node scripts/build-registry.mjs
+      - name: Commit unpacked repo files
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "authifinity-bot[bot]"
+            git config user.email "authifinity-bot[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore: unpack Authifinity Prime repo & update registry [skip ci]"
+            git push
+          fi
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
+          projectId: authifinity
+          
