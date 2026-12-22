@@ -1,7 +1,0 @@
-{
-  "name": "ZeroPriyank",
-  "origin": "https://zeropriyank.github.io",
-  "owner": "ZeroPriyank",
-  "description": "Official personal website and showcase of ZeroPriyank.",
-  "scopes": ["identity", "sign"]
-}
