@@ -124,6 +124,7 @@
 
   input[type="text"],
   input[type="password"],
+  input[type="search"],
   select {
     width: 100%;
     font-family: var(--font-sans);
@@ -144,6 +145,21 @@
   input:focus,
   select:focus {
     border-color: var(--border-focus);
+  }
+
+  input.input-error {
+    border-color: var(--danger);
+  }
+
+  .field-error {
+    display: none;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: var(--danger);
+  }
+
+  .field-error.show {
+    display: block;
   }
 
   .btn {
@@ -202,6 +218,25 @@
     background: #c93c37;
   }
 
+  .icon-close-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .icon-close-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
   .text-link {
     background: none;
     border: none;
@@ -216,6 +251,10 @@
   .text-link:hover {
     color: var(--text);
     text-decoration: underline;
+  }
+
+  .text-link.accent {
+    color: var(--accent-text);
   }
 
   .text-link.danger {
@@ -242,7 +281,7 @@
     user-select: none;
   }
 
-  /* ACCOUNT VIEW (HUMAN SETTINGS STYLE) */
+  /* ACCOUNT VIEW */
   .account-top {
     display: flex;
     align-items: center;
@@ -354,37 +393,6 @@
     justify-content: space-between;
   }
 
-  /* ORIGINS LIST */
-  .origin-list {
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    overflow: hidden;
-    background: var(--input-bg);
-  }
-
-  .origin-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 9px 12px;
-    border-bottom: 1px solid var(--border-subtle);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--text);
-  }
-
-  .origin-item:last-child {
-    border-bottom: none;
-  }
-
-  .origin-name {
-    font-family: var(--font-sans);
-    font-size: 0.78rem;
-    color: var(--muted);
-    flex-shrink: 0;
-  }
-
   /* MODALS */
   .modal-bg {
     position: fixed;
@@ -403,17 +411,37 @@
 
   .modal-box {
     width: 100%;
-    max-width: 390px;
+    max-width: 400px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 20px 22px;
   }
 
+  .modal-box.apps-modal {
+    max-width: 440px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .modal-head-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
   .modal-title {
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 600;
-    margin-bottom: 8px;
     color: var(--text);
   }
 
@@ -421,7 +449,7 @@
     font-size: 0.84rem;
     color: var(--text-secondary);
     line-height: 1.5;
-    margin-bottom: 14px;
+    margin: 8px 0 14px;
   }
 
   .modal-desc code {
@@ -436,6 +464,133 @@
     justify-content: flex-end;
     gap: 8px;
     margin-top: 16px;
+  }
+
+  /* VERIFIED APPS SEARCH & LIST */
+  .apps-search-wrap {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    position: relative;
+  }
+
+  .apps-search-icon {
+    position: absolute;
+    left: 29px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .apps-search-input {
+    height: 36px;
+    padding-left: 34px;
+    font-size: 0.86rem;
+    background: var(--input-bg);
+  }
+
+  .apps-list-wrap {
+    max-height: 290px;
+    overflow-y: auto;
+  }
+
+  .app-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.12s ease;
+  }
+
+  .app-row:last-child {
+    border-bottom: none;
+  }
+
+  .app-row:hover {
+    background: var(--surface-hover);
+  }
+
+  .app-row-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .app-monogram {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .app-info {
+    min-width: 0;
+  }
+
+  .app-name {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-domain {
+    font-size: 0.78rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 1px;
+  }
+
+  .app-open-label {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .apps-empty {
+    padding: 32px 22px;
+    text-align: center;
+  }
+
+  .apps-empty-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  .apps-empty-sub {
+    font-size: 0.81rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .apps-modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--input-bg);
+    font-size: 0.8rem;
+    color: var(--muted);
   }
 
   .row {
@@ -508,7 +663,8 @@
 
       <div id="unlockPanel">
         <label class="field-label" for="aliasInput">Display name</label>
-        <input type="text" id="aliasInput" placeholder="ZeroPriyank" maxlength="28" autocomplete="username">
+        <input type="text" id="aliasInput" placeholder="Enter your name" maxlength="28" autocomplete="username" aria-describedby="aliasError">
+        <p class="field-error" id="aliasError" role="alert"></p>
 
         <button type="button" class="btn btn-primary" id="passkeyUnlockBtn">Sign in with Passkey</button>
 
@@ -568,9 +724,9 @@
         <div class="setting-row">
           <div>
             <div class="setting-title">Verified apps</div>
-            <div class="setting-desc" id="originsCountSub">3 registered domains</div>
+            <div class="setting-desc" id="originsCountSub">No apps registered yet</div>
           </div>
-          <button type="button" class="btn btn-secondary" id="accountOriginsBtn">View</button>
+          <button type="button" class="btn btn-secondary" id="accountOriginsBtn">Browse</button>
         </div>
 
         <div class="setting-row">
@@ -608,13 +764,29 @@
   </div>
 </div>
 
-<!-- Verified Origins Modal -->
-<div class="modal-bg" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
-  <div class="modal-box">
-    <h2 class="modal-title" id="infoTitle">Verified apps</h2>
-    <div class="modal-desc" id="infoBody"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn btn-secondary" id="infoCloseBtn">Close</button>
+<!-- Verified Apps Directory Modal (Searchable) -->
+<div class="modal-bg" id="appsModal" role="dialog" aria-modal="true" aria-labelledby="appsTitle">
+  <div class="modal-box apps-modal">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title" id="appsTitle">Verified apps</h2>
+        <div class="modal-head-sub" id="appsCountMeta">0 registered</div>
+      </div>
+      <button type="button" class="icon-close-btn" id="appsCloseBtn" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="apps-search-wrap">
+      <svg class="apps-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="appsSearchInput" class="apps-search-input" placeholder="Search apps or domains..." autocomplete="off">
+    </div>
+
+    <div class="apps-list-wrap" id="appsListBody"></div>
+
+    <div class="apps-modal-foot">
+      <span>Want to list your app?</span>
+      <a class="text-link accent" href="https://github.com/ZeroPriyank/Authifinity" target="_blank" rel="noopener noreferrer">Register via PR</a>
     </div>
   </div>
 </div>
@@ -685,12 +857,6 @@
   const ALIAS_KEY = 'authifinity_alias_v1';
   const PRF_SALT = enc.encode('authifinity-prf-v1:authifinity.web.app');
 
-  const FALLBACK_ORIGINS = [
-    { name: 'Cipherfinity', origin: 'https://cipherfinity.web.app', owner: 'ZeroPriyank' },
-    { name: 'CifAuth', origin: 'https://cifauth.web.app', owner: 'ZeroPriyank' },
-    { name: 'ZeroPriyank', origin: 'https://zeropriyank.github.io', owner: 'ZeroPriyank' }
-  ];
-
   const qs = new URLSearchParams(window.location.search);
   const reqOriginRaw = qs.get('origin') || '';
   const reqScopes = (qs.get('scopes') || 'identity,vault,sign').split(',').filter(Boolean);
@@ -698,11 +864,78 @@
   const isPopup = Boolean(reqOriginRaw && window.opener);
 
   let verifiedClientOrigin = null;
-  let registryApps = FALLBACK_ORIGINS.slice();
+  let registryApps = [];
+
+  function formatHost(origin) {
+    try {
+      return new URL(origin).host;
+    } catch (_) {
+      return String(origin || '').replace(/^https?:\/\//i, '');
+    }
+  }
 
   function updateOriginsCount() {
-    const el = document.getElementById('originsCountSub');
-    if (el) el.textContent = `${registryApps.length} registered domain${registryApps.length === 1 ? '' : 's'}`;
+    const n = registryApps.length;
+    const sub = document.getElementById('originsCountSub');
+    const meta = document.getElementById('appsCountMeta');
+    if (sub) {
+      sub.textContent = n === 0 ? 'No apps registered yet' : (n === 1 ? '1 registered app' : `${n} registered apps`);
+    }
+    if (meta) {
+      meta.textContent = `${n} registered`;
+    }
+  }
+
+  function renderAppsDirectory(query) {
+    const body = document.getElementById('appsListBody');
+    if (!body) return;
+    const q = String(query || '').trim().toLowerCase();
+
+    if (registryApps.length === 0) {
+      body.innerHTML = `
+        <div class="apps-empty">
+          <div class="apps-empty-title">No apps registered yet</div>
+          <div class="apps-empty-sub">Apps added to the Authifinity registry will show up here.</div>
+        </div>
+      `;
+      return;
+    }
+
+    const filtered = q
+      ? registryApps.filter((a) => {
+          const hay = `${a.name || ''} ${a.origin || ''} ${a.owner || ''} ${a.description || ''}`.toLowerCase();
+          return hay.includes(q);
+        })
+      : registryApps;
+
+    if (filtered.length === 0) {
+      body.innerHTML = `
+        <div class="apps-empty">
+          <div class="apps-empty-title">No matching apps</div>
+          <div class="apps-empty-sub">Nothing matched "${esc(q)}".</div>
+        </div>
+      `;
+      return;
+    }
+
+    body.innerHTML = filtered.map((a) => {
+      const name = String(a.name || formatHost(a.origin) || 'App');
+      const host = formatHost(a.origin);
+      const letter = name.trim().charAt(0).toUpperCase() || 'A';
+      const safeHref = /^https?:\/\//i.test(a.origin || '') ? a.origin : '#';
+      return `
+        <a class="app-row" href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer">
+          <div class="app-row-left">
+            <div class="app-monogram" aria-hidden="true">${esc(letter)}</div>
+            <div class="app-info">
+              <div class="app-name">${esc(name)}</div>
+              <div class="app-domain">${esc(host)}</div>
+            </div>
+          </div>
+          <span class="app-open-label">Open &#8599;</span>
+        </a>
+      `;
+    }).join('');
   }
 
   async function verifyRequestingOrigin() {
@@ -711,10 +944,12 @@
         const res = await fetch('/registry/allowed-origins.json', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data.apps) && data.apps.length) registryApps = data.apps;
+          registryApps = Array.isArray(data.apps) ? data.apps : [];
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      registryApps = [];
+    }
 
     updateOriginsCount();
 
@@ -754,7 +989,7 @@
   const state = {
     unlocked: false,
     userId: null,
-    alias: 'Anonymous',
+    alias: '',
     method: '',
     exp: 0,
     idleTimer: null,
@@ -795,8 +1030,30 @@
     document.getElementById('ttlText').textContent = left > 0 ? `${mins}m ${String(secs).padStart(2, '0')}s left` : 'Expired';
   }
 
+  function showAliasError(msg) {
+    const input = document.getElementById('aliasInput');
+    const err = document.getElementById('aliasError');
+    err.textContent = msg;
+    err.classList.add('show');
+    input.classList.add('input-error');
+    input.focus();
+  }
+
+  function clearAliasError() {
+    const input = document.getElementById('aliasInput');
+    const err = document.getElementById('aliasError');
+    err.textContent = '';
+    err.classList.remove('show');
+    input.classList.remove('input-error');
+  }
+
   async function unlockWithPasskey() {
-    const alias = document.getElementById('aliasInput').value.trim() || 'Anonymous';
+    const alias = document.getElementById('aliasInput').value.trim();
+    if (alias.length < 2) {
+      showAliasError('Enter a display name (at least 2 characters).');
+      return;
+    }
+    clearAliasError();
     try { localStorage.setItem(ALIAS_KEY, alias); } catch (_) {}
 
     let seed = null;
@@ -978,21 +1235,22 @@
       ? 'Encrypts your identity seed locally before downloading.'
       : 'Enter the recovery passphrase used when exporting this .akey file.';
     document.getElementById('akeyModal').classList.add('open');
+    setTimeout(() => document.getElementById('akeyPass').focus(), 40);
   }
 
-  function openOriginsModal() {
-    const listHtml = registryApps.map((a) => `
-      <div class="origin-item">
-        <span>${esc(a.origin)}</span>
-        <span class="origin-name">${esc(a.name || '')}</span>
-      </div>
-    `).join('');
-    document.getElementById('infoTitle').textContent = 'Verified apps';
-    document.getElementById('infoBody').innerHTML = `<p style="margin-bottom:10px;">Domains registered via pull request in <code>ZeroPriyank/Authifinity</code>:</p><div class="origin-list">${listHtml}</div>`;
-    document.getElementById('infoModal').classList.add('open');
+  function openAppsModal() {
+    const searchEl = document.getElementById('appsSearchInput');
+    searchEl.value = '';
+    updateOriginsCount();
+    renderAppsDirectory('');
+    document.getElementById('appsModal').classList.add('open');
+    if (registryApps.length > 0) {
+      setTimeout(() => searchEl.focus(), 40);
+    }
   }
 
   document.getElementById('passkeyUnlockBtn').addEventListener('click', unlockWithPasskey);
+  document.getElementById('aliasInput').addEventListener('input', clearAliasError);
   document.getElementById('aliasInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') unlockWithPasskey();
   });
@@ -1087,15 +1345,25 @@
     }
   });
 
-  document.getElementById('openOriginsBtn').addEventListener('click', openOriginsModal);
-  document.getElementById('accountOriginsBtn').addEventListener('click', openOriginsModal);
-
-  document.getElementById('infoCloseBtn').addEventListener('click', () => {
-    document.getElementById('infoModal').classList.remove('open');
+  document.getElementById('openOriginsBtn').addEventListener('click', openAppsModal);
+  document.getElementById('accountOriginsBtn').addEventListener('click', openAppsModal);
+  document.getElementById('appsCloseBtn').addEventListener('click', () => {
+    document.getElementById('appsModal').classList.remove('open');
+  });
+  document.getElementById('appsSearchInput').addEventListener('input', (e) => {
+    renderAppsDirectory(e.target.value);
   });
 
-  [document.getElementById('akeyModal'), document.getElementById('infoModal'), document.getElementById('resetModal')].forEach((m) => {
+  const modals = [
+    document.getElementById('akeyModal'),
+    document.getElementById('appsModal'),
+    document.getElementById('resetModal')
+  ];
+  modals.forEach((m) => {
     m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') modals.forEach((m) => m.classList.remove('open'));
   });
 
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {

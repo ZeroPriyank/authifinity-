@@ -1,4 +1,4 @@
-const CACHE_NAME = 'authifinity-v3';
+const CACHE_NAME = 'authifinity-v4';
 const CORE_ASSETS = [
   '/',
   '/index.html',
