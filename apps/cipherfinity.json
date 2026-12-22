@@ -1,7 +1,0 @@
-{
-  "name": "Cipherfinity",
-  "origin": "https://cipherfinity.web.app",
-  "owner": "ZeroPriyank",
-  "description": "Zero-knowledge browser-native AES-256-GCM local encryption suite.",
-  "scopes": ["identity", "vault", "sign"]
-}
