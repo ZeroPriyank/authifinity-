@@ -1,0 +1,7 @@
+{
+  "name": "CifAuth",
+  "origin": "https://cifauth.web.app",
+  "owner": "ZeroPriyank",
+  "description": "Offline RFC 6238 TOTP/HOTP authenticator PWA with hardware WebAuthn lock.",
+  "scopes": ["identity", "vault", "sign"]
+}
